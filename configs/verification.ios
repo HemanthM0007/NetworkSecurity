@@ -1,0 +1,25 @@
+! ============================================================
+! Verification & Recovery Commands (Cisco IOS)
+! ============================================================
+
+! 1. Verify VLAN Segmentation
+show vlan brief
+
+! 2. Verify Port Link Status (connected vs err-disabled)
+show interfaces status
+
+! 3. Verify Port Security Summary & Violation Counts
+show port-security
+
+! 4. Inspect Secured Interface Fa0/16 in Detail
+show port-security interface fa0/16
+
+! 5. Verify Sticky Learned MAC Addresses
+show port-security address
+
+! 6. Recover Fa0/16 After Removing ROGUE Device
+! configure terminal
+! interface fa0/16
+!  shutdown
+!  no shutdown
+! end

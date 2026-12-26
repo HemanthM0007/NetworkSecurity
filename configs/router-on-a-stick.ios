@@ -1,0 +1,33 @@
+! ============================================================
+! Enterprise Router Configuration (R1 - Router-on-a-Stick)
+! Inter-VLAN Routing across Sales (10), HR (20), IT (30)
+! ============================================================
+enable
+configure terminal
+hostname R1
+
+interface GigabitEthernet0/0
+ no ip address
+ no shutdown
+exit
+
+! Sales Department Gateway (VLAN 10)
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+exit
+
+! HR Department Gateway (VLAN 20)
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+exit
+
+! IT Department Gateway (VLAN 30)
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+exit
+
+end
+write memory

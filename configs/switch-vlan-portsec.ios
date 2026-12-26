@@ -1,0 +1,72 @@
+! ============================================================
+! Enterprise Switch Configuration (SW1)
+! VLAN Segmentation + Sticky MAC Port Security
+! ============================================================
+enable
+configure terminal
+hostname SW1
+
+! 1. Create Departmental VLANs
+vlan 10
+ name Sales
+exit
+vlan 20
+ name HR
+exit
+vlan 30
+ name IT
+exit
+
+! 2. Configure 802.1Q Trunk to Router R1
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+ no shutdown
+exit
+
+! 3. Assign Departmental Access Ports & Port Security
+! --- Sales Department (VLAN 10) ---
+interface range FastEthernet0/1 - 3
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ no shutdown
+exit
+
+! --- HR Department (VLAN 20) ---
+interface range FastEthernet0/6 - 8
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ no shutdown
+exit
+
+! --- IT Department (VLAN 30) Secured Admin Port Fa0/16 ---
+interface FastEthernet0/16
+ switchport mode access
+ switchport access vlan 30
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ no shutdown
+exit
+
+interface range FastEthernet0/17 - 18
+ switchport mode access
+ switchport access vlan 30
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ no shutdown
+exit
+
+end
+write memory

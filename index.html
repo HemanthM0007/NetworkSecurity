@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Network Security Demo — VLAN &amp; Switch Port Security</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23070b14'/><circle cx='16' cy='16' r='8' fill='%2338bdf8'/></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>Enterprise Network Security Demo — VLAN &amp; Port Security</h1>
+        <p>Cisco Switch SW1 + Router R1 (802.1Q) • Sales (VLAN 10) • HR (VLAN 20) • IT (VLAN 30) • ROGUE Violation Lab</p>
+      </div>
+      <div class="status-pills">
+        <span id="pill-vlan" class="pill ok">3 Active VLANs (10, 20, 30)</span>
+        <span id="pill-p16" class="pill">Fa0/16: Port-Security Off</span>
+        <span id="pill-violations" class="pill">Violations: 0</span>
+        <button id="btn-reset" class="btn">Reset Lab</button>
+      </div>
+    </header>
+
+    <!-- 5-Step Guided Lab Walkthrough -->
+    <section class="demo-bar" aria-label="Guided Demonstration Steps">
+      <button id="step-1" class="step-btn active">
+        <span class="step-num">Step 1 • Segmentation</span>
+        <span class="step-title">Inspect VLAN Topology</span>
+        <span class="step-sub">Sales (10), HR (20), IT (30) isolation</span>
+      </button>
+      <button id="step-2" class="step-btn">
+        <span class="step-num">Step 2 • Harden Fa0/16</span>
+        <span class="step-title">Apply Port Security</span>
+        <span class="step-sub">max 1, sticky MAC, violation shutdown</span>
+      </button>
+      <button id="step-3" class="step-btn">
+        <span class="step-num">Step 3 • Authorized Host</span>
+        <span class="step-title">Learn Sticky MAC</span>
+        <span class="step-sub">Connect IT-Admin-PC &amp; send frame</span>
+      </button>
+      <button id="step-4" class="step-btn danger-btn">
+        <span class="step-num">Step 4 • Attack Test</span>
+        <span class="step-title">Plug In ROGUE Device</span>
+        <span class="step-sub">Trigger MAC mismatch &amp; err-disabled</span>
+      </button>
+      <button id="step-5" class="step-btn">
+        <span class="step-num">Step 5 • Remediation</span>
+        <span class="step-title">Restore Port Fa0/16</span>
+        <span class="step-sub">Remove ROGUE, shut / no shut</span>
+      </button>
+    </section>
+
+    <!-- Main Workspace: Topology + Cisco IOS CLI -->
+    <section class="main-grid">
+      <!-- Left: Interactive Topology -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Enterprise Topology (SW1 &amp; Router-on-a-Stick R1)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-toggle-routing" class="btn">Inter-VLAN Routing: ON</button>
+          </div>
+        </div>
+
+        <div class="topo-wrap">
+          <svg id="topo-svg" class="topo-svg" viewBox="0 0 820 470" role="img" aria-label="Enterprise Network Topology"></svg>
+        </div>
+
+        <div id="event-banner" class="banner-status">
+          Topology ready. Follow Steps 1–5 above or use the Ping Tester &amp; Cisco IOS CLI terminal on the right.
+        </div>
+
+        <div class="controls-row">
+          <span style="font-size:0.76rem; font-weight:700; color:#94a3b8;">Traffic &amp; VLAN Isolation Test:</span>
+          <select id="ping-src" class="ctrl-select" aria-label="Source device"></select>
+          <span style="font-size:0.76rem; color:#64748b;">→</span>
+          <select id="ping-dst" class="ctrl-select" aria-label="Destination device"></select>
+          <button id="btn-ping" class="btn primary">Send ICMP Ping</button>
+          <button id="btn-plug-rogue" class="btn danger">Attach ROGUE to Fa0/16</button>
+          <button id="btn-plug-it" class="btn success">Attach IT-Admin-PC to Fa0/16</button>
+        </div>
+      </div>
+
+      <!-- Right: Cisco IOS CLI Terminal -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Cisco Switch CLI Simulator (SW1)</h2>
+          <span class="mono" style="font-size:0.72rem; color:#38bdf8;">IOS 15.2(2)E</span>
+        </div>
+
+        <div id="cli-output" class="terminal" aria-live="polite"></div>
+
+        <form id="cli-form" class="cli-input-row">
+          <span id="cli-prompt" class="cli-prompt">SW1#</span>
+          <input
+            id="cli-input"
+            class="cli-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Type Cisco IOS command (e.g. show port-security interface fa0/16)"
+          />
+        </form>
+
+        <div style="margin-top:10px; font-size:0.72rem; color:#94a3b8;">Verification Commands (click to run):</div>
+        <div class="quick-cmds">
+          <button type="button" class="cmd-chip" data-cmd="show vlan brief">show vlan brief</button>
+          <button type="button" class="cmd-chip" data-cmd="show interfaces status">show interfaces status</button>
+          <button type="button" class="cmd-chip" data-cmd="show port-security">show port-security</button>
+          <button type="button" class="cmd-chip" data-cmd="show port-security interface fa0/16">show port-security interface fa0/16</button>
+          <button type="button" class="cmd-chip" data-cmd="show port-security address">show port-security address</button>
+          <button type="button" class="cmd-chip" data-cmd="show running-config">show running-config</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: Port Security Table & Syslog Audit -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Switch Port &amp; Sticky MAC Matrix</h2>
+          <span style="font-size:0.74rem; color:#94a3b8;">Max MAC = 1 • Violation = Shutdown</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="port-table">
+            <thead>
+              <tr>
+                <th>Port</th>
+                <th>Device</th>
+                <th>VLAN</th>
+                <th>Status</th>
+                <th>Port-Sec</th>
+                <th>Sticky / Learned MAC</th>
+                <th>Violations</th>
+              </tr>
+            </thead>
+            <tbody id="port-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Switch Syslog &amp; Security Alerts</h2>
+          <span style="font-size:0.74rem; color:#94a3b8;">Real-time IOS Events</span>
+        </div>
+        <div id="syslog-list" class="syslog-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
